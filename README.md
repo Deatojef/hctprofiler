@@ -27,7 +27,7 @@ npm install
 npm run dev -- --port 43147 --hostname 127.0.0.1
 ```
 
-Open [http://127.0.0.1:43147](http://127.0.0.1:43147). Use **Load 4596 sample**, then **Build ICC profile**.
+Open [http://127.0.0.1:43147](http://127.0.0.1:43147). Use **Synthetic 4596** or a **Howtek** drum scan, then **Build ICC profile**. Howtek samples attach the matching legacy ICC so the result panel can report ΔE against that retired profile.
 
 ### CLI
 
@@ -37,7 +37,8 @@ python3 engine/hct_profile.py profile \
   --scan /path/to/HCT.tif \
   --ref /path/to/4596.txt \
   --corners "x1 y1 x2 y2 x3 y3 x4 y4" \
-  --out scanner.icc
+  --out scanner.icc \
+  --baseline samples/howtek-4596/icc/HCT-08132016_1800.icc
 ```
 
 Corners are image pixels at the HCT crop ticks, in TL / TR / BR / BL order.
@@ -50,7 +51,7 @@ python3 engine/test_hct.py
 
 - Patch RGB is the mean of the inner 50% of each active cell (Hutch’s guidance).
 - `colprof` builds a Lab LUT input profile (`-qm -al`). `profcheck` reports in-sample ΔE.
-- Compare new profiles against legacy ICC files from retired software only as a sanity check: different engines, viewing conditions, and LUT sizes will not match byte-for-byte.
+- Compare new profiles against legacy ICC files from retired software only as a sanity check: different engines, viewing conditions, and LUT sizes will not match byte-for-byte. The app reports ΔE of both profiles versus the spectro reference, and ΔE between the two profiles on the same sampled RGB.
 - Out-of-gamut HCT patches encoded as sRGB in the demo scan will clip; a real 16-bit scanner TIFF should not.
 
 ## License

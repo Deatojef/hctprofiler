@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 
 type Corner = { x: number; y: number };
 type OverlayPatch = { id: string; polygon: number[][]; center: number[] };
+type DeltaEFit = { peakDeltaE: number | null; avgDeltaE: number | null; rmsDeltaE?: number | null };
 type ProfileResult = {
   ok: boolean;
   error?: string;
@@ -24,13 +25,25 @@ type ProfileResult = {
     rgbMin: number[];
     rgbMax: number[];
   };
-  fit?: { peakDeltaE: number | null; avgDeltaE: number | null; rmsDeltaE?: number | null };
+  fit?: DeltaEFit;
+  baseline?: {
+    baselinePath?: string;
+    newVsReference?: DeltaEFit;
+    baselineVsReference?: DeltaEFit;
+    newVsBaseline?: DeltaEFit;
+  };
   description?: string;
   iccBase64?: string;
   overlay?: OverlayPatch[];
   colprofLog?: string;
   profcheckLog?: string;
 };
+
+const HOWTEK_SAMPLES = [
+  { id: "HCT-08132016", label: "Howtek 2016", busy: "Loading Howtek 2016 scan…" },
+  { id: "HCT_Target_07082015", label: "Howtek 2015", busy: "Loading Howtek 2015 scan…" },
+  { id: "Hutchcolor073210", label: "Howtek 2010", busy: "Loading Howtek 2010 scan…" },
+];
 
 const LABELS = ["Top left", "Top right", "Bottom right", "Bottom left"];
 
@@ -58,12 +71,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProfileResult | null>(null);
   const [description, setDescription] = useState("HCT scanner profile");
+  const [baselineFile, setBaselineFile] = useState<File | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   const onScan = async (file: File) => {
     setScanFile(file);
     setResult(null);
     setError(null);
+    setBaselineFile(null);
     setBusy("Reading TIFF…");
     try {
       const body = new FormData();
@@ -119,6 +134,15 @@ export default function Home() {
       const ref = new File([new Blob([data.refText], { type: "text/plain" })], data.refName, { type: "text/plain" });
       setScanFile(tif);
       setRefFile(ref);
+      if (data.legacyIccBase64) {
+        setBaselineFile(
+          new File([base64ToBlob(data.legacyIccBase64, "application/vnd.iccprofile")], data.legacyIccName || "legacy.icc", {
+            type: "application/vnd.iccprofile",
+          }),
+        );
+      } else {
+        setBaselineFile(null);
+      }
       setRefMeta({
         serial: data.serial || "4596",
         measureDate: data.dateTime || "18-Mar-09",
@@ -209,6 +233,7 @@ export default function Home() {
     body.set("ref", refFile);
     body.set("corners", corners.flatMap((c) => [c.x, c.y]).join(" "));
     body.set("description", description);
+    if (baselineFile) body.set("baseline", baselineFile);
     try {
       const res = await fetch("/api/profile", { method: "POST", body });
       const data = (await res.json()) as ProfileResult;
@@ -219,7 +244,7 @@ export default function Home() {
     } finally {
       setBusy(null);
     }
-  }, [scanFile, refFile, corners, description]);
+  }, [scanFile, refFile, corners, description, baselineFile]);
 
   const downloadIcc = () => {
     if (!result?.iccBase64) return;
@@ -254,13 +279,16 @@ export default function Home() {
           >
             Synthetic 4596
           </button>
-          <button
-            type="button"
-            onClick={() => loadSample("HCT-08132016", "Loading Howtek 2016 scan…")}
-            className="rounded-full border border-rule bg-panel px-4 py-2 text-sm text-ink hover:border-accent"
-          >
-            Howtek 2016 scan
-          </button>
+          {HOWTEK_SAMPLES.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => loadSample(sample.id, sample.busy)}
+              className="rounded-full border border-rule bg-panel px-4 py-2 text-sm text-ink hover:border-accent"
+            >
+              {sample.label}
+            </button>
+          ))}
         </div>
       </header>
 
@@ -375,6 +403,18 @@ export default function Home() {
                 className="mt-1 w-full rounded-lg border border-rule bg-paper px-3 py-2 text-ink"
               />
             </label>
+            <label className="mt-3 block cursor-pointer text-sm text-muted">
+              Legacy ICC to compare
+              <span className="mt-1 flex w-full items-center justify-between rounded-lg border border-rule bg-paper px-3 py-2 text-ink">
+                <span className="truncate">{baselineFile ? baselineFile.name : "Optional · Howtek samples include one"}</span>
+                <input
+                  type="file"
+                  accept=".icc,.icm"
+                  className="hidden"
+                  onChange={(e) => setBaselineFile(e.target.files?.[0] || null)}
+                />
+              </span>
+            </label>
             <button
               type="button"
               onClick={build}
@@ -408,6 +448,19 @@ export default function Home() {
                   {warning}
                 </p>
               ))}
+              {result.baseline && (
+                <div className="mt-3 space-y-1 border-t border-rule pt-3 text-muted">
+                  <p className="text-ink">Legacy ICC sanity check (not a byte match)</p>
+                  <p>
+                    Old profile vs spectro · peak {result.baseline.baselineVsReference?.peakDeltaE?.toFixed(2) ?? "—"} · avg{" "}
+                    {result.baseline.baselineVsReference?.avgDeltaE?.toFixed(2) ?? "—"}
+                  </p>
+                  <p>
+                    New vs old profile · peak {result.baseline.newVsBaseline?.peakDeltaE?.toFixed(2) ?? "—"} · avg{" "}
+                    {result.baseline.newVsBaseline?.avgDeltaE?.toFixed(2) ?? "—"}
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={downloadIcc}

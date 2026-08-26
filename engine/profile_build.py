@@ -15,21 +15,45 @@ ROOT = Path(__file__).resolve().parents[1]
 ARGYLL_BIN = ROOT / "vendor" / "Argyll_V3.3.0" / "bin"
 
 
-def find_colprof() -> Path:
+def argyll_bin_dir() -> Path | None:
     env = os.environ.get("ARGYLL_BIN")
     candidates = []
     if env:
-        candidates.append(Path(env) / "colprof")
-    candidates.append(ARGYLL_BIN / "colprof")
+        candidates.append(Path(env))
+    candidates.append(ARGYLL_BIN)
     which = shutil.which("colprof")
     if which:
-        candidates.append(Path(which))
-    for path in candidates:
+        candidates.append(Path(which).parent)
+    for directory in candidates:
+        colprof = directory / "colprof"
+        if colprof.is_file() and os.access(colprof, os.X_OK):
+            return directory
+    return None
+
+
+def find_colprof() -> Path:
+    directory = argyll_bin_dir()
+    if directory is None:
+        raise FileNotFoundError(
+            "Argyll CMS colprof was not found. Run scripts/download-argyll.sh or install Argyll and put it on PATH."
+        )
+    return directory / "colprof"
+
+
+def find_xicclu() -> Path:
+    directory = argyll_bin_dir()
+    if directory is None:
+        raise FileNotFoundError(
+            "Argyll CMS xicclu was not found. Run scripts/download-argyll.sh or install Argyll and put it on PATH."
+        )
+    for name in ("xicclu", "icclu"):
+        path = directory / name
         if path.is_file() and os.access(path, os.X_OK):
             return path
-    raise FileNotFoundError(
-        "Argyll CMS colprof was not found. Run scripts/download-argyll.sh or install Argyll and put it on PATH."
-    )
+    which = shutil.which("xicclu") or shutil.which("icclu")
+    if which:
+        return Path(which)
+    raise FileNotFoundError("Argyll CMS xicclu/icclu was not found next to colprof.")
 
 
 def write_ti3(
