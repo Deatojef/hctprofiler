@@ -4,7 +4,28 @@ Build ICC **scanner input profiles** from a [HutchColor HCT](http://www.hutchcol
 
 The HCT is a ~528-patch, individually measured target (22×29 layout, 63-step near-neutral scale). Each physical target has a serial number and a matching reference text file. This app samples the scan, pairs RGB with the reference Lab/XYZ data, and writes an ICC profile with [Argyll CMS](https://www.argyllcms.com/) `colprof`.
 
-This repository is the first working slice of a macOS operator tool: a local web app that takes the TIFF + reference file and emits `.icc`. A native Swift wrapper can come later; the profiling engine is already a Python CLI.
+This repository is a local web app: drop in a raw HCT TIFF and the numbered reference file, mark the four crop arrows, and download an `.icc`. The usual way to run it is Docker (a laptop, a Mac, or a Raspberry Pi on the LAN).
+
+## Run with Docker
+
+Requirements: Docker with Compose.
+
+```bash
+docker compose up --build -d
+```
+
+Open [http://127.0.0.1:43147](http://127.0.0.1:43147) (or `http://<pi-hostname>:43147` from another machine). Stop with `docker compose down`.
+
+The image is Linux **amd64** (upstream Argyll 3.3.0) and **arm64** (Raspberry Pi 4/5; distro Argyll). After the first Pi boot, load the Howtek 2016 sample once and confirm ΔE vs the legacy ICC still looks like ~0.6 average.
+
+GitHub Actions publishes `ghcr.io/deatojef/hctprofiler` from `main`. On a Pi you can skip the local build:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+(The package may need to be public, or `docker login ghcr.io` with a GitHub token that can read packages.)
 
 ## Operator workflow
 
@@ -15,7 +36,7 @@ This repository is the first working slice of a macOS operator tool: a local web
 
 The included **4596** materials are a Fuji Velvia (RVP) 4×5 transmission HCT: the numbered reference file, a synthetic chart for UI practice, and three Howtek Colormax D 5404 drum scans (2010 8-bit, 2015/2016 16-bit) with the ICC profiles previously made from those scans.
 
-## Run locally
+## Run locally (without Docker)
 
 Requirements: Python 3.10+, Node 20+, Argyll CMS `colprof`.
 
@@ -56,4 +77,4 @@ python3 engine/test_hct.py
 
 ## License
 
-Application code is for this project. Argyll CMS is AGPL-3.0 and is **not** vendored in git; download it separately. HCT reference data remains HutchColor’s. Do not redistribute a purchased target’s measurement file beyond your own use.
+Application code is for this project. Argyll CMS is AGPL-3.0 and is **not** vendored in git; the Docker image downloads or apt-installs it separately. HCT reference data remains HutchColor’s. Do not redistribute a purchased target’s measurement file beyond your own use.
