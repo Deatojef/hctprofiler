@@ -13,7 +13,7 @@ This repository is the first working slice of a macOS operator tool: a local web
 3. Click the four crop marks: top-left, top-right, bottom-right, bottom-left.
 4. Build and download the ICC. Assign it in the scanning software for subsequent film scans.
 
-The included **4596** sample is a Fuji Velvia (RVP) 4×5 transmission HCT reference downloaded from HutchColor’s public data page, plus a synthetic chart rendered from those values so you can exercise the UI without a scanner. A synthetic chart will not characterize a real device.
+The included **4596** materials are a Fuji Velvia (RVP) 4×5 transmission HCT: the numbered reference file, a synthetic chart for UI practice, and three Howtek Colormax D 5404 drum scans (2010 8-bit, 2015/2016 16-bit) with the ICC profiles previously made from those scans.
 
 ## Run locally
 

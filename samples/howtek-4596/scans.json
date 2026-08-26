@@ -1,0 +1,137 @@
+{
+  "HCT-08132016": {
+    "file": "samples/howtek-4596/scans/HCT-08132016.tif",
+    "width": 1406,
+    "height": 1097,
+    "corners": [
+      [
+        90.0,
+        68.0
+      ],
+      [
+        1335.0,
+        65.0
+      ],
+      [
+        1335.0,
+        926.0
+      ],
+      [
+        91.0,
+        1015.0
+      ]
+    ],
+    "bitDepth": 16,
+    "dateTime": "2016-08-13",
+    "legacyIcc": "icc/HCT-08132016_1800.icc",
+    "quality": {
+      "patchCount": 528,
+      "clippedCount": 0,
+      "nearDuplicateNeighbors": 0,
+      "meanStddev": 0.1333868428924651,
+      "warnings": [],
+      "rgbMin": [
+        0.06521799381231094,
+        0.02423568649249583,
+        0.03571919039989539
+      ],
+      "rgbMax": [
+        0.9158891572193072,
+        0.8932214130788503,
+        0.8814822427025282
+      ]
+    },
+    "scanner": "HOWTEK Colormax D 5404",
+    "software": "SilverFast 6.6"
+  },
+  "HCT_Target_07082015": {
+    "file": "samples/howtek-4596/scans/HCT_Target_07082015.tif",
+    "width": 1413,
+    "height": 1150,
+    "corners": [
+      [
+        104.0,
+        82.0
+      ],
+      [
+        1349.0,
+        73.0
+      ],
+      [
+        1353.0,
+        934.0
+      ],
+      [
+        110.0,
+        1029.0
+      ]
+    ],
+    "bitDepth": 16,
+    "dateTime": "2015-07-08",
+    "legacyIcc": "icc/HCT_Target_07082015_200500.icc",
+    "quality": {
+      "patchCount": 528,
+      "clippedCount": 0,
+      "nearDuplicateNeighbors": 0,
+      "meanStddev": 0.13266372669194776,
+      "warnings": [],
+      "rgbMin": [
+        0.0631371614793777,
+        0.023434432138614205,
+        0.03563261880627738
+      ],
+      "rgbMax": [
+        0.9164440873625711,
+        0.8928190731545536,
+        0.8821228102135794
+      ]
+    },
+    "scanner": "HOWTEK Colormax D 5404",
+    "software": "SilverFast 6.6"
+  },
+  "Hutchcolor073210": {
+    "file": "samples/howtek-4596/scans/Hutchcolor073210.tif",
+    "width": 1510,
+    "height": 1168,
+    "corners": [
+      [
+        121.0,
+        92.0
+      ],
+      [
+        1375.0,
+        92.0
+      ],
+      [
+        1373.0,
+        960.0
+      ],
+      [
+        120.0,
+        1047.0
+      ]
+    ],
+    "bitDepth": 8,
+    "dateTime": "2010-07-31",
+    "legacyIcc": "icc/Hutchcolor073210_1225.icc",
+    "quality": {
+      "patchCount": 528,
+      "clippedCount": 0,
+      "nearDuplicateNeighbors": 0,
+      "meanStddev": 0.1453291607340406,
+      "warnings": [],
+      "rgbMin": [
+        0.07034813925570235,
+        0.026010404161664665,
+        0.03705482192877153
+      ],
+      "rgbMax": [
+        0.9802320928371336,
+        0.9799919967987184,
+        0.980392156862744
+      ]
+    },
+    "scanner": "HOWTEK Colormax D 5404",
+    "software": "SilverFast 6.6"
+  }
+}

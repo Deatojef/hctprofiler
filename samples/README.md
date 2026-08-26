@@ -1,10 +1,5 @@
 # Sample files
 
-- `4596.txt` — HutchColor reference for Fuji Velvia 4×5 transmission HCT serial 4596 (public data from hutchcolor.com). Use only with that physical target.
-- `demo-hct.tif` — Synthetic chart rendered from 4596 so the app can be tried without a scanner. It is not a device characterization.
-
-Rebuild:
-
-```bash
-python3 engine/hct_profile.py demo --ref samples/4596.txt --out samples/demo-hct.tif
-```
+- `4596.txt` — HutchColor reference for Fuji Velvia 4×5 transmission HCT serial 4596.
+- `demo-hct.tif` — Synthetic chart rendered from 4596 for UI practice only.
+- `howtek-4596/` — Jeff’s Howtek Colormax D 5404 scans of the same target, the matching reference file, and three legacy ICC profiles (2010, 2015, 2016).

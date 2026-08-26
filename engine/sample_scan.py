@@ -16,6 +16,31 @@ from hct_parser import HctReference
 
 
 def load_rgb_image(path: str) -> np.ndarray:
+    """Load scanner RGB as float 0–1, preserving 16-bit when present.
+
+    Pillow silently truncates 16-bit RGB TIFFs to 8-bit, so Howtek/SilverFast
+    16-bit scans are read with tifffile first.
+    """
+    try:
+        import tifffile
+
+        array = tifffile.imread(path)
+        if array.ndim == 2:
+            array = np.stack([array, array, array], axis=-1)
+        if array.ndim == 3 and array.shape[0] in (3, 4) and array.shape[-1] not in (3, 4):
+            array = np.moveaxis(array, 0, -1)
+        if array.shape[-1] > 3:
+            array = array[..., :3]
+        if array.dtype == np.uint8:
+            return array.astype(np.float64) / 255.0
+        if array.dtype == np.uint16:
+            return array.astype(np.float64) / 65535.0
+        maxv = float(np.nanmax(array)) if array.size else 1.0
+        scale = 65535.0 if maxv > 1.5 else 1.0
+        return np.clip(array.astype(np.float64) / scale, 0, 1)
+    except Exception:
+        pass
+
     image = Image.open(path)
     image.load()
     if image.mode not in ("RGB", "I;16", "I;16B", "RGB;16"):

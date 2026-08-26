@@ -79,7 +79,11 @@ export default function Home() {
         origWidth: data.origWidth,
         origHeight: data.origHeight,
       });
-      setCorners(null);
+      if (Array.isArray(data.corners) && data.corners.length === 4) {
+        setCorners(data.corners.map((pt: number[]) => ({ x: pt[0], y: pt[1] })));
+      } else {
+        setCorners(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Preview failed");
     } finally {
@@ -104,26 +108,31 @@ export default function Home() {
     setError(null);
   };
 
-  const loadDemo = async () => {
-    setBusy("Loading HCT 4596 sample…");
+  const loadSample = async (id: string, label: string) => {
+    setBusy(label);
     setError(null);
     try {
-      const res = await fetch("/api/demo");
+      const res = await fetch(`/api/demo?id=${encodeURIComponent(id)}`);
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not load sample");
       const tif = new File([base64ToBlob(data.tifBase64, "image/tiff")], data.tifName, { type: "image/tiff" });
       const ref = new File([new Blob([data.refText], { type: "text/plain" })], data.refName, { type: "text/plain" });
       setScanFile(tif);
       setRefFile(ref);
       setRefMeta({
-        serial: data.serial,
-        measureDate: "18-Mar-09",
+        serial: data.serial || "4596",
+        measureDate: data.dateTime || "18-Mar-09",
         mediaManufacturer: "FUJI",
         mediaCode: "RVP",
         mediaType: "TRANSMISSION",
         mediaSize: "4x5",
         patchCount: 528,
       });
-      setDescription(`HCT ${data.serial} scanner profile`);
+      setDescription(
+        data.kind === "howtek"
+          ? `HCT 4596 Howtek Colormax ${data.dateTime || ""}`.trim()
+          : `HCT ${data.serial} scanner profile`,
+      );
       const url = URL.createObjectURL(base64ToBlob(data.jpgBase64, "image/jpeg"));
       setPreview({ url, width: data.width, height: data.height, origWidth: data.width, origHeight: data.height });
       setCorners(data.corners.map((pt: number[]) => ({ x: pt[0], y: pt[1] })));
@@ -134,6 +143,8 @@ export default function Home() {
       setBusy(null);
     }
   };
+
+  const loadDemo = () => loadSample("demo", "Loading synthetic HCT…");
 
   const clientToImage = (event: React.PointerEvent<HTMLDivElement>): Corner | null => {
     const img = imgRef.current;
@@ -235,13 +246,22 @@ export default function Home() {
             crop ticks, and write an ICC profile for later film scans.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadDemo}
-          className="self-start rounded-full border border-rule bg-panel px-4 py-2 text-sm text-ink hover:border-accent"
-        >
-          Load 4596 sample
-        </button>
+        <div className="flex flex-wrap gap-2 self-start">
+          <button
+            type="button"
+            onClick={loadDemo}
+            className="rounded-full border border-rule bg-panel px-4 py-2 text-sm text-ink hover:border-accent"
+          >
+            Synthetic 4596
+          </button>
+          <button
+            type="button"
+            onClick={() => loadSample("HCT-08132016", "Loading Howtek 2016 scan…")}
+            className="rounded-full border border-rule bg-panel px-4 py-2 text-sm text-ink hover:border-accent"
+          >
+            Howtek 2016 scan
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto mt-6 grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]">

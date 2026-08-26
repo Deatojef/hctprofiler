@@ -20,14 +20,23 @@ export async function POST(request: Request) {
   await writeFile(input, Buffer.from(await scan.arrayBuffer()));
 
   const script = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(path.join(process.cwd(), "engine"))})
+from sample_scan import load_rgb_image
+from find_corners import find_crop_corners
 from PIL import Image
-im = Image.open(${JSON.stringify(input)})
-im = im.convert("RGB")
-ow, oh = im.size
-disp = im.copy()
+import numpy as np
+rgb = load_rgb_image(${JSON.stringify(input)})
+oh, ow = rgb.shape[:2]
+disp = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
 disp.thumbnail((1600, 1200))
 disp.save(${JSON.stringify(output)}, "JPEG", quality=88)
-print(ow, oh, disp.size[0], disp.size[1])
+corners = []
+try:
+    corners = find_crop_corners(rgb)
+except Exception:
+    pass
+print(json.dumps({"ow": ow, "oh": oh, "w": disp.size[0], "h": disp.size[1], "corners": corners}))
 `;
   const result = await new Promise<{ code: number; stdout: string; stderr: string }>((resolve, reject) => {
     const child = spawn("python3", ["-c", script]);
@@ -42,12 +51,18 @@ print(ow, oh, disp.size[0], disp.size[1])
     return NextResponse.json({ error: result.stderr || "Could not read that TIFF." }, { status: 400 });
   }
   const jpeg = await readFile(output);
-  const [origWidth, origHeight, width, height] = result.stdout.trim().split(/\s+/).map(Number);
+  let parsed: { ow: number; oh: number; w: number; h: number; corners: number[][] };
+  try {
+    parsed = JSON.parse(result.stdout.trim());
+  } catch {
+    return NextResponse.json({ error: result.stderr || "Could not read that TIFF." }, { status: 400 });
+  }
   return NextResponse.json({
-    width,
-    height,
-    origWidth,
-    origHeight,
+    width: parsed.w,
+    height: parsed.h,
+    origWidth: parsed.ow,
+    origHeight: parsed.oh,
+    corners: parsed.corners,
     jpegBase64: jpeg.toString("base64"),
   });
 }
