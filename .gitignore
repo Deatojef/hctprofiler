@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+*.log
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+vendor/Argyll*
+tmp
+/tmp
+agent-tools
+*.icc
+.DS_Store

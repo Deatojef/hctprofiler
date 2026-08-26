@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f4efe4;
+  --ink: #1c1712;
+  --muted: #6b6258;
+  --rule: #d7cfc2;
+  --panel: #fffaf2;
+  --accent: #9a3b16;
+  --accent-2: #c4a35a;
+  --good: #2f6b4f;
+  --warn: #9a6b12;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-panel: var(--panel);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), "Source Sans 3", sans-serif;
+  min-height: 100%;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at top, rgba(196, 163, 90, 0.18), transparent 48%),
+    linear-gradient(180deg, #f7f2e8 0%, #efe6d6 100%);
+}
+
+button,
+input {
+  font: inherit;
+}

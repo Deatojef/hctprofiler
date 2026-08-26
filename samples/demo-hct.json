@@ -1,0 +1,25 @@
+{
+  "width": 2066,
+  "height": 1428,
+  "corners": [
+    [
+      266.9,
+      104.1
+    ],
+    [
+      1842.1000000000001,
+      104.1
+    ],
+    [
+      1844.3000000000002,
+      1292.1000000000001
+    ],
+    [
+      266.9,
+      1292.1000000000001
+    ]
+  ],
+  "serial": "4596",
+  "preview": "/workspace/samples/demo-hct.jpg",
+  "note": "Synthetic HCT rendered from reference XYZ. Use this to learn the workflow; a real uncorrected scanner TIFF is required for a working film-scanner profile."
+}
