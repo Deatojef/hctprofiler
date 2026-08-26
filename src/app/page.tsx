@@ -358,7 +358,7 @@ export default function Home() {
             <button
               type="button"
               onClick={build}
-              disabled={!!busy}
+              disabled={!!busy || !scanFile || !refFile || corners?.length !== 4}
               className="mt-4 w-full rounded-full bg-accent px-4 py-2.5 text-sm text-white disabled:opacity-60"
             >
               {busy || "Build ICC profile"}
