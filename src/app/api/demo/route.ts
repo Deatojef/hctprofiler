@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     refText: ref.toString("latin1"),
     tifName: `${id}.tif`,
     refName: "4596.txt",
-    note: "Howtek Colormax D 5404 drum scan via SilverFast. Nudge the four crop handles onto the outer corners of the patch grid before building.",
+    note: "Howtek Colormax D 5404 drum scan via SilverFast. Handles sit on the cyan crop arrows / L-bracket vertices; nudge if needed before building.",
   };
   if (entry.legacyIcc) {
     const icc = await readFile(path.join(howtek, entry.legacyIcc));

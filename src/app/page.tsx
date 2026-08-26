@@ -368,7 +368,8 @@ export default function Home() {
           </div>
           <p className="mt-3 text-sm text-muted">
             Click the four HCT crop marks in order: {LABELS.join(" → ")}
-            {corners ? ` · ${corners.length}/4` : ""}. Drag a handle to refine.
+            {corners ? ` · ${corners.length}/4` : ""}. Use the cyan diagonal arrows that point at the
+            L-bracket vertices (outer corners of the patch grid), then drag a handle to refine.
           </p>
         </section>
 

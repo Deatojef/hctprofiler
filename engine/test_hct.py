@@ -6,10 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+from find_corners import find_crop_corners
 from geometry import CHT_FIDUCIALS, apply_homography, corners_to_homography, patch_rect_cht
 from hct_parser import parse_hct_file
 from icc_eval import parse_xicclu_lab, summarize_delta_e
 from color import delta_e76
+from sample_scan import load_rgb_image
 
 
 class ParserTests(unittest.TestCase):
@@ -56,6 +58,28 @@ class ColorTests(unittest.TestCase):
         self.assertEqual(stats["patchCount"], 1)
         self.assertAlmostEqual(stats["peakDeltaE"], 5.0, places=4)
         self.assertAlmostEqual(stats["avgDeltaE"], 5.0, places=4)
+
+
+class CornerTests(unittest.TestCase):
+    def test_howtek_2016_uses_crop_arrows_not_row_u_white_square(self):
+        image = load_rgb_image(str(ROOT.parent / "samples" / "howtek-4596" / "scans" / "HCT-08132016.tif"))
+        tl, tr, br, bl = find_crop_corners(image)
+        # Former detector pinned BR to the row-U border square near y=926.
+        self.assertGreater(br[1], 990)
+        self.assertGreater(br[0], 1320)
+        self.assertLess(abs(tl[0] - bl[0]), 8)
+        self.assertLess(abs(tr[0] - br[0]), 8)
+        self.assertLess(tl[1], 80)
+        self.assertGreater(bl[1], 990)
+
+    def test_demo_plus_marks(self):
+        image = load_rgb_image(str(ROOT.parent / "samples" / "demo-hct.tif"))
+        tl, tr, br, bl = find_crop_corners(image)
+        self.assertAlmostEqual(tl[0], 267, delta=3)
+        self.assertAlmostEqual(tl[1], 104, delta=3)
+        self.assertAlmostEqual(tr[0], 1842, delta=4)
+        self.assertAlmostEqual(br[1], 1292, delta=4)
+        self.assertAlmostEqual(bl[0], 267, delta=4)
 
 
 if __name__ == "__main__":

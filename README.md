@@ -10,7 +10,7 @@ This repository is the first working slice of a macOS operator tool: a local web
 
 1. Scan the HCT as **raw RGB TIFF** (no scanner color management, no USM, endpoints not clipped). Upright, text block lower left.
 2. Run this app, choose that TIFF and the numbered HCT reference file (must match the sticker on the target).
-3. Click the four crop marks: top-left, top-right, bottom-right, bottom-left.
+3. Click the four crop marks: top-left, top-right, bottom-right, bottom-left. On this HCT those are the cyan diagonal arrows pointing at the L-bracket vertices — not the white squares in the border.
 4. Build and download the ICC. Assign it in the scanning software for subsequent film scans.
 
 The included **4596** materials are a Fuji Velvia (RVP) 4×5 transmission HCT: the numbered reference file, a synthetic chart for UI practice, and three Howtek Colormax D 5404 drum scans (2010 8-bit, 2015/2016 16-bit) with the ICC profiles previously made from those scans.
@@ -41,7 +41,7 @@ python3 engine/hct_profile.py profile \
   --baseline samples/howtek-4596/icc/HCT-08132016_1800.icc
 ```
 
-Corners are image pixels at the HCT crop ticks, in TL / TR / BR / BL order.
+Corners are image pixels at the HCT crop ticks (arrow / L-bracket vertices), in TL / TR / BR / BL order.
 
 ```bash
 python3 engine/test_hct.py
