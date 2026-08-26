@@ -34,7 +34,7 @@ export async function GET(request: Request) {
   const jpg = await readFile(path.join(howtek, `${id}.jpg`));
   const tif = await readFile(path.join(root, entry.file));
   const ref = await readFile(path.join(howtek, "4596.txt"));
-  return NextResponse.json({
+  const payload: Record<string, unknown> = {
     kind: "howtek",
     serial: "4596",
     width: entry.width,
@@ -42,12 +42,20 @@ export async function GET(request: Request) {
     corners: entry.corners,
     scanner: entry.scanner,
     dateTime: entry.dateTime,
+    bitDepth: entry.bitDepth,
+    software: entry.software,
     legacyIcc: entry.legacyIcc,
     jpgBase64: jpg.toString("base64"),
     tifBase64: tif.toString("base64"),
     refText: ref.toString("latin1"),
     tifName: `${id}.tif`,
     refName: "4596.txt",
-    note: "Howtek Colormax D 5404 drum scan via SilverFast. Nudge the four crop handles onto the outer corners of the patch grid before building.",
-  });
+    note: "Howtek Colormax D 5404 drum scan via SilverFast. Handles sit on the cyan crop arrows / L-bracket vertices; nudge if needed before building.",
+  };
+  if (entry.legacyIcc) {
+    const icc = await readFile(path.join(howtek, entry.legacyIcc));
+    payload.legacyIccName = path.basename(entry.legacyIcc);
+    payload.legacyIccBase64 = icc.toString("base64");
+  }
+  return NextResponse.json(payload);
 }

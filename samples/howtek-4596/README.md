@@ -12,6 +12,6 @@ All three TIFFs are tagged **HOWTEK Colormax D 5404**, 300 ppi. The 2016 16-bit 
 
 `4596.txt` is the numbered HutchColor reference that must match this target.
 
-`scans.json` stores image size and auto-detected crop-mark corners (outer corners of the 3×3 white fiducials). Those handles are a starting point: nudge them onto the crop ticks / outer corners of the color grid before trusting a profile. The white registration squares at A15 / L29 / V29 do not match the spectro values for those cells (those cells are near-black in the reference), so a fully automatic grid still needs a human check.
+`scans.json` stores image size and crop-mark corners at the cyan diagonal arrows / L-bracket vertices (the outer corners of the 22×29 patch grid). The white 3×3 squares in the border are registration patches, not crop marks — on this target the lower-right white square sits at row U, two rows above the real BR tick. The white squares at A15 / L29 / V29 also do not match the spectro values for those cells (those cells are near-black in the reference), so a fully automatic grid still needs a human check.
 
 The legacy ICC files are Apple CMM, ICC v2.1 **Input / RGB→Lab** profiles (relative colorimetric). Use them as a ΔE baseline, not a byte-for-byte target.

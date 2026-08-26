@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 180;
 export const dynamic = "force-dynamic";
 
 const ROOT = process.cwd();
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const scan = form.get("scan");
   const ref = form.get("ref");
+  const baseline = form.get("baseline");
   const corners = String(form.get("corners") || "");
   const description = String(form.get("description") || "");
   if (!(scan instanceof File) || !(ref instanceof File)) {
@@ -42,8 +43,7 @@ export async function POST(request: Request) {
   const iccPath = path.join(workdir, "profile.icc");
   await writeFile(scanPath, Buffer.from(await scan.arrayBuffer()));
   await writeFile(refPath, Buffer.from(await ref.arrayBuffer()));
-
-  const result = await runPython([
+  const args = [
     path.join(ROOT, "engine", "hct_profile.py"),
     "profile",
     "--scan",
@@ -58,7 +58,14 @@ export async function POST(request: Request) {
     workdir,
     "--overlay",
     ...(description ? ["--description", description] : []),
-  ]);
+  ];
+  if (baseline instanceof File && baseline.size > 0) {
+    const baselinePath = path.join(workdir, baseline.name.replace(/[^\w.-]+/g, "_") || "baseline.icc");
+    await writeFile(baselinePath, Buffer.from(await baseline.arrayBuffer()));
+    args.push("--baseline", baselinePath);
+  }
+
+  const result = await runPython(args);
 
   let payload: Record<string, unknown> = {};
   try {

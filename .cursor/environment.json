@@ -1,0 +1,17 @@
+{
+  "name": "HCT Profiler",
+  "install": "python3 -m pip install -r engine/requirements.txt\n./scripts/download-argyll.sh\nnpm install",
+  "terminals": [
+    {
+      "name": "Next.js",
+      "command": "npm run dev",
+      "description": "Local HCT Profiler UI on port 43147"
+    }
+  ],
+  "ports": [
+    {
+      "name": "HCT Profiler",
+      "port": 43147
+    }
+  ]
+}

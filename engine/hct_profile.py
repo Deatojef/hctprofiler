@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from demo_target import render_demo_scan  # noqa: E402
 from geometry import patch_overlay  # noqa: E402
 from hct_parser import parse_hct_file  # noqa: E402
+from icc_eval import compare_to_baseline  # noqa: E402
 from profile_build import build_icc  # noqa: E402
 from sample_scan import load_rgb_image, quality_report, sample_patches  # noqa: E402
 
@@ -69,6 +70,9 @@ def cmd_profile(args: argparse.Namespace) -> int:
     out_icc = Path(args.out) if args.out else Path(built["iccPath"])
     if args.out:
         Path(args.out).write_bytes(icc_bytes)
+    baseline = None
+    if args.baseline:
+        baseline = compare_to_baseline(sampled, built["iccPath"], args.baseline)
     payload = {
         "ok": True,
         "metadata": {
@@ -87,6 +91,7 @@ def cmd_profile(args: argparse.Namespace) -> int:
         "iccBytes": len(icc_bytes),
         "colprofLog": built["colprofLog"],
         "profcheckLog": built["profcheckLog"],
+        "baseline": baseline,
         "overlay": overlay,
         "samples": [
             {
@@ -123,6 +128,10 @@ def main() -> int:
     prof.add_argument("--workdir")
     prof.add_argument("--description")
     prof.add_argument("--overlay", action="store_true")
+    prof.add_argument(
+        "--baseline",
+        help="Optional legacy ICC to compare against (ΔE vs spectro and vs the new profile)",
+    )
     prof.set_defaults(func=cmd_profile)
 
     args = parser.parse_args()
