@@ -21,7 +21,7 @@ def parse_xicclu_lab(stdout: str) -> list[tuple[float, float, float]]:
         lower = stripped.lower()
         if lower.startswith("profile") or lower.startswith("lookup"):
             continue
-        arrow = stripped.split("->", 1)
+        arrow = stripped.rsplit("->", 1)
         payload = arrow[-1]
         payload = payload.replace("[Lab]", "").replace("[lab]", "")
         nums = []
@@ -39,9 +39,10 @@ def rgb_to_lab_icc(icc_path: str | Path, rgb: list[tuple[float, float, float]]) 
     """Forward-transform device RGB (0–1) through an input profile to Lab (D50)."""
     tool = find_xicclu()
     lines = "\n".join(f"{r * 100:.6f} {g * 100:.6f} {b * 100:.6f}" for r, g, b in rgb) + "\n"
-    # -ff forward (device→PCS), -ir relative colorimetric, -pl Lab, -s 100 device scale.
+    # -ff forward (device→PCS), -ia absolute colorimetric so Lab matches spectro
+    # XYZ in the HCT file (profcheck uses the same intent). -pl Lab, -s 100 device scale.
     result = subprocess.run(
-        [str(tool), "-ff", "-ir", "-pl", "-s", "100", str(icc_path)],
+        [str(tool), "-ff", "-ia", "-pl", "-s", "100", str(icc_path)],
         input=lines,
         capture_output=True,
         text=True,

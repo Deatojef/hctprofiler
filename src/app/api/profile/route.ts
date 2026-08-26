@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 180;
 export const dynamic = "force-dynamic";
 
 const ROOT = process.cwd();
